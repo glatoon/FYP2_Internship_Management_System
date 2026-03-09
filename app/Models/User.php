@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -44,5 +45,35 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Link to the student profile
+    public function studentProfile()
+    {
+        return $this->hasOne(StudentProfile::class);
+    }
+
+    // Link to the skills pivot table
+    public function skills()
+    {
+        return $this->belongsToMany(Skill::class);
+    }
+
+    // Link to the company profile
+    public function companyProfile()
+    {
+        return $this->hasOne(CompanyProfile::class);
+    }
+
+    // For Recruiters: The jobs they have posted
+    public function internships()
+    {
+        return $this->hasMany(Internship::class, 'recruiter_id');
+    }
+
+    // For Students: The jobs they have applied to
+    public function applications()
+    {
+        return $this->hasMany(Application::class, 'student_id');
     }
 }
