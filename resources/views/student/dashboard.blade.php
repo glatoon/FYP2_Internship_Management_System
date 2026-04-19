@@ -83,27 +83,74 @@
 
                     <div class="stats-grid">
                         <div class="stat-box">
-                            <div class="stat-number">0</div>
+                            <div class="stat-number">{{ $stats['applied'] }}</div>
                             <div class="stat-label">Applied</div>
                         </div>
                         <div class="stat-box">
-                            <div class="stat-number">0</div>
+                            <div class="stat-number" style="color: #1d4ed8;">{{ $stats['shortlisted'] }}</div>
                             <div class="stat-label">Shortlisted</div>
                         </div>
                         <div class="stat-box">
-                            <div class="stat-number">0</div>
+                            <div class="stat-number" style="color: #b91c1c;">{{ $stats['rejected'] }}</div>
                             <div class="stat-label">Rejected</div>
                         </div>
                     </div>
 
+
+
                     <div style="margin-top: 2rem; padding: 1rem; background: #eff6ff; border-radius: 8px; border-left: 4px solid var(--primary);">
                         <p style="margin: 0; font-size: 0.9rem; color: var(--dark);">
+                            @if($myApplications->isNotEmpty())
+                        <div style="margin-top: 1.5rem;">
+                            <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Recent Activity</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                @foreach($myApplications->take(3) as $app)
+                                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                        <div>
+                                            <div style="font-weight: bold; font-size: 0.85rem; color: var(--dark);">{{ $app->internship->title }}</div>
+                                            <div style="font-size: 0.75rem; color: var(--secondary);">{{ $app->internship->recruiter->companyProfile->company_name }}</div>
+                                        </div>
+                                        @php
+                                            $statusStyles = [
+                                                'pending' => 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;',
+                                                'shortlisted' => 'background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;',
+                                                'rejected' => 'background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;',
+                                                'accepted' => 'background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;'
+                                            ];
+                                        @endphp
+                                        <span style="padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: capitalize; {{ $statusStyles[$app->status] }}">
+                                            {{ $app->status }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                             <strong>Tip:</strong> Keep your tags updated. Recruiters frequently search for <em>Laravel</em> and <em>React</em> skills in the Shah Alam area.
                         </p>
                     </div>
                 </div>
             </div>
         </div>
+
+        @if($hasProfile)
+            <form action="{{ route('student.dashboard') }}" method="GET" style="display: flex; gap: 1rem; margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: wrap;">
+                <div style="flex: 2; min-width: 250px;">
+                    <label style="display: block; font-size: 0.85rem; color: var(--secondary); margin-bottom: 0.5rem; font-weight: bold;">Search Role or Company</label>
+                    <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="e.g. Laravel Developer" class="form-control" style="margin: 0; width: 100%;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="display: block; font-size: 0.85rem; color: var(--secondary); margin-bottom: 0.5rem; font-weight: bold;">Location</label>
+                    <input type="text" name="location" value="{{ request('location') }}" placeholder="e.g. Shah Alam" class="form-control" style="margin: 0; width: 100%;">
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn-primary" style="margin: 0; height: 42px; padding: 0 1.5rem;">Search</button>
+                    @if(request()->filled('keyword') || request()->filled('location'))
+                        <a href="{{ route('student.dashboard') }}" class="btn-primary" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; height: 42px; display: inline-flex; align-items: center; padding: 0 1.5rem; text-decoration: none; box-sizing: border-box;">Clear</a>
+                    @endif
+                </div>
+            </form>
+        @endif
 
         <h2 class="section-title">Your Recommended Matches</h2>
 

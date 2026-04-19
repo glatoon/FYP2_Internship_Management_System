@@ -37,4 +37,23 @@ class ApplicationController extends Controller
 
         return redirect()->route('student.dashboard')->with('success', 'Application successfully submitted!');
     }
+
+    // 2. Recruiter Updates Application Status
+    public function updateStatus(Request $request, Application $application)
+    {
+        // Security check: Only the recruiter who posted the job can change the status
+        if ($application->internship->recruiter_id !== Auth::id()) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $request->validate([
+            'status' => 'required|in:pending,shortlisted,rejected,accepted'
+        ]);
+
+        $application->update([
+            'status' => $request->status
+        ]);
+
+        return back()->with('success', 'Applicant status updated to ' . ucfirst($request->status));
+    }
 }

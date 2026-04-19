@@ -81,4 +81,42 @@ class InternshipController extends Controller
 
         return view('student.internships.show', compact('internship', 'matchScore', 'hasApplied'));
     }
+
+    // 4. View Applicants (The ATS)
+    public function applicants(Internship $internship)
+    {
+        // Security check: Make sure a recruiter can't view someone else's job applicants
+        if ($internship->recruiter_id !== Auth::id()) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        // Load the applications, the student profiles, and their skills, sorted by highest match score
+        $applications = $internship->applications()
+            ->with(['student.studentProfile', 'student.skills'])
+            ->orderBy('match_score', 'desc')
+            ->get();
+
+        return view('recruiter.internships.applicants', compact('internship', 'applications'));
+    }
+
+    // 5. Toggle Job Status (Active/Closed)
+    public function toggleStatus(\App\Models\Internship $internship)
+    {
+        // Security: Ensure only the recruiter who owns the job can close it
+        if ($internship->recruiter_id !== \Illuminate\Support\Facades\Auth::id()) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        // Flip the status
+        $newStatus = $internship->status === 'active' ? 'closed' : 'active';
+        $internship->update([
+            'status' => $newStatus
+        ]);
+
+        $message = $newStatus === 'closed'
+            ? "Job closed. It is now hidden from student search and recommendations."
+            : "Job reactivated. Students can now apply again.";
+
+        return back()->with('success', $message);
+    }
 }

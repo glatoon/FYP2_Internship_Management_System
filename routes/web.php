@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController; // <--- THIS IS CRITICAL
 use App\Http\Controllers\RecruiterController;
 use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AdminController;
 
 // Landing Page
 Route::get('/', function () {
@@ -56,4 +57,23 @@ Route::middleware(['auth'])->group(function () {
     // Recruiter - Manage Internships
     Route::get('/recruiter/internships/create', [InternshipController::class, 'create'])->name('recruiter.internships.create');
     Route::post('/recruiter/internships', [InternshipController::class, 'store'])->name('recruiter.internships.store');
+
+    // Recruiter - ATS Pipeline
+    Route::get('/recruiter/internships/{internship}/applicants', [InternshipController::class, 'applicants'])->name('recruiter.internships.applicants');
+    Route::patch('/recruiter/applications/{application}/status', [ApplicationController::class, 'updateStatus'])->name('recruiter.applications.update');
+
+    // Recruiter - Job Lifecycle
+    Route::patch('/recruiter/internships/{internship}/toggle-status', [InternshipController::class, 'toggleStatus'])->name('recruiter.internships.toggle');
+
+    // Recruiter - Job Lifecycle
+    Route::patch('/recruiter/internships/{internship}/toggle-status', [InternshipController::class, 'toggleStatus'])->name('recruiter.internships.toggle');
+});
+
+// Admin Control Panel (Protected by 'auth' and 'admin' middleware)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
+    Route::patch('/company/{company}/verify', [AdminController::class, 'verifyCompany'])->name('company.verify');
+
+    // The new kill switch route
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('user.destroy');
 });
